@@ -12,9 +12,9 @@ from typing import Any, Final
 import markdown
 import yaml
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
-FRONT_MATTER_PATTERN: Final[re.Pattern] = re.compile(
+_FRONT_MATTER_PATTERN: Final[re.Pattern] = re.compile(
     r"\A---\s*\n(.*?)\n---\s*\n?(.*)\Z",
     re.DOTALL,
 )
@@ -77,7 +77,7 @@ def split_front_matter(text: str) -> tuple[dict[str, Any], str]:
         TypeError: If the front matter is not a YAML mapping.
         yaml.YAMLError: If the front matter is not valid YAML.
     """
-    match = FRONT_MATTER_PATTERN.match(text)
+    match = _FRONT_MATTER_PATTERN.match(text)
     if not match:
         return {}, text
 
@@ -246,7 +246,7 @@ def parse_markdown_text(text: str, *, source_path: Path | None = None) -> Page:
         slug=_slug_from_metadata(metadata, path),
         template=_template_filename(metadata.get("template"), path),
     )
-    logger.debug("Parsed page %s (slug=%s)", path, page.slug)
+    _logger.debug("Parsed page %s (slug=%s)", path, page.slug)
     return page
 
 
@@ -289,7 +289,7 @@ def discover_markdown_files(content_dir: Path) -> list[Path]:
         raise FileNotFoundError(f"Content directory not found: {content_dir}")
 
     files = sorted(content_dir.rglob("*.md"))
-    logger.debug("Discovered %d Markdown file(s) in %s", len(files), content_dir)
+    _logger.debug("Discovered %d Markdown file(s) in %s", len(files), content_dir)
     return files
 
 
@@ -365,5 +365,5 @@ def load_pages(content_dir: Path) -> list[Page]:
         for path in discover_markdown_files(content_dir)
     ]
     ordered = _sort_pages(pages)
-    logger.info("Loaded %d page(s) from %s", len(ordered), content_dir)
+    _logger.info("Loaded %d page(s) from %s", len(ordered), content_dir)
     return ordered

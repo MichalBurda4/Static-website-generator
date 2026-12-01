@@ -9,9 +9,9 @@ from typing import Any, Final
 
 import yaml
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
-REQUIRED_FIELDS: Final[set[str]] = {
+_REQUIRED_FIELDS: Final[set[str]] = {
     "site_name",
     "author",
     "description",
@@ -21,8 +21,8 @@ REQUIRED_FIELDS: Final[set[str]] = {
     "output_dir",
 }
 
-ALLOWED_THEMES = frozenset({"light", "dark"})
-DEFAULT_THEME = "light"
+_ALLOWED_THEMES = frozenset({"light", "dark"})
+_DEFAULT_THEME = "light"
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +48,7 @@ class SiteConfig:
     static_dir: Path
     output_dir: Path
     root_dir: Path
-    theme: str = DEFAULT_THEME
+    theme: str = _DEFAULT_THEME
 
     @property
     def content_path(self) -> Path:
@@ -124,14 +124,14 @@ def _missing_fields(raw: dict[str, Any]) -> list[str]:
         Required keys that are absent, ``None``, or ``""``, in
         ``REQUIRED_FIELDS`` order.
     """
-    return [key for key in REQUIRED_FIELDS if key not in raw or raw[key] in (None, "")]
+    return [key for key in _REQUIRED_FIELDS if key not in raw or raw[key] in (None, "")]
 
 
 def _resolve_theme(raw: dict[str, Any]) -> str:
     """Return a validated theme name from raw config (default: light)."""
-    theme = str(raw.get("theme") or DEFAULT_THEME).strip().lower()
-    if theme not in ALLOWED_THEMES:
-        allowed = ", ".join(sorted(ALLOWED_THEMES))
+    theme = str(raw.get("theme") or _DEFAULT_THEME).strip().lower()
+    if theme not in _ALLOWED_THEMES:
+        allowed = ", ".join(sorted(_ALLOWED_THEMES))
         raise ValueError(f"Invalid theme {theme!r}. Allowed values: {allowed}")
     return theme
 
@@ -183,5 +183,7 @@ def load_config(config_path: Path) -> SiteConfig:
         raise ValueError(f"Missing or empty configuration fields: {', '.join(missing)}")
 
     config = _build_site_config(raw, config_path.resolve().parent)
-    logger.info("Loaded configuration from %s (site=%s)", config_path, config.site_name)
+    _logger.info(
+        "Loaded configuration from %s (site=%s)", config_path, config.site_name
+    )
     return config

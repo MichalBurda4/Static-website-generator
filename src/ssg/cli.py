@@ -13,9 +13,9 @@ from ssg.builder import SiteBuilder
 from ssg.config import SiteConfig, load_config
 from ssg.parser import Page, load_pages
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
-CommandHandler = Callable[[SiteConfig], None]
+_CommandHandler = Callable[[SiteConfig], None]
 
 
 def _configure_stdout() -> None:
@@ -137,7 +137,7 @@ def _cmd_build(config: SiteConfig) -> None:
         print(f"  - {path.relative_to(static_dir)}")
 
 
-def _command_handlers() -> dict[str, CommandHandler]:
+def _command_handlers() -> dict[str, _CommandHandler]:
     """Return the mapping of CLI command names to handlers.
 
     Returns:
@@ -177,7 +177,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.print_help()
         return
 
-    logger.debug("Running command: %s", args.command)
+    _logger.debug("Running command: %s", args.command)
     handler(load_config(args.config))
 
 

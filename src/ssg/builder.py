@@ -12,7 +12,7 @@ from ssg.config import SiteConfig
 from ssg.parser import Page, load_pages
 from ssg.renderer import Renderer
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 _RESERVED_TEMPLATE_VARIABLES: Final[frozenset[str]] = frozenset(
     {"site", "page", "home_url", "static_url", "root_prefix"}
@@ -69,7 +69,7 @@ class SiteBuilder:
         html_files.extend(self._write_documents(output, documents, collections))
         static_files = self.copy_static(output)
 
-        logger.info(
+        _logger.info(
             "Build finished: %d HTML file(s), %d static file(s)",
             len(html_files),
             len(static_files),
@@ -84,7 +84,7 @@ class SiteBuilder:
         """
         output = self._config.output_path
         output.mkdir(parents=True, exist_ok=True)
-        logger.debug("Output directory ready: %s", output)
+        _logger.debug("Output directory ready: %s", output)
         return output
 
     def _write_index(self, output: Path, collections: dict[str, list[Page]]) -> Path:
@@ -106,7 +106,7 @@ class SiteBuilder:
             self._renderer.render_index(collections),
             encoding="utf-8",
         )
-        logger.info("Wrote homepage: %s", index_path)
+        _logger.info("Wrote homepage: %s", index_path)
         return index_path
 
     def _write_documents(
@@ -162,7 +162,7 @@ class SiteBuilder:
             self._renderer.render_page(page, collections),
             encoding="utf-8",
         )
-        logger.info("Wrote page: %s", path)
+        _logger.info("Wrote page: %s", path)
         return path
 
     def copy_static(self, output: Path | None = None) -> list[Path]:
@@ -183,12 +183,12 @@ class SiteBuilder:
         target = (output or self._config.output_path) / "static"
 
         if not source.is_dir():
-            logger.warning("Static directory missing, skipping copy: %s", source)
+            _logger.warning("Static directory missing, skipping copy: %s", source)
             return []
 
         shutil.copytree(source, target, dirs_exist_ok=True)
         copied = sorted(path for path in target.rglob("*") if path.is_file())
-        logger.info(
+        _logger.info(
             "Copied %d static file(s) from %s to %s",
             len(copied),
             source,

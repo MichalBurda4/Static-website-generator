@@ -10,7 +10,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from ssg.config import SiteConfig
 from ssg.parser import Page
 
-logger = logging.getLogger(__name__)
+_logger = logging.getLogger(__name__)
 
 
 class Renderer:
@@ -28,7 +28,7 @@ class Renderer:
             loader=FileSystemLoader(str(config.templates_path)),
             autoescape=select_autoescape(["html", "xml"]),
         )
-        logger.debug("Renderer ready (templates=%s)", config.templates_path)
+        _logger.debug("Renderer ready (templates=%s)", config.templates_path)
 
     def render_index(self, collections: dict[str, list[Page]] | None = None) -> str:
         """Render the homepage.
@@ -51,7 +51,7 @@ class Renderer:
             site=self._config,
             **_link_context(""),
         )
-        logger.debug("Rendered index with %d collection(s)", len(groups))
+        _logger.debug("Rendered index with %d collection(s)", len(groups))
         return html
 
     def render_page(
@@ -81,7 +81,7 @@ class Renderer:
             page=page,
             **_link_context(page.url),
         )
-        logger.debug("Rendered page %s", page.url or page.slug)
+        _logger.debug("Rendered page %s", page.url or page.slug)
         return html
 
 
